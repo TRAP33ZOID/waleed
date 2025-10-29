@@ -1,3 +1,3 @@
 declare module 'three' {
-  export * from 'three/dist/three';
+  export * from 'three/src/Three';
 }
