@@ -14,7 +14,7 @@ interface AnimatedThemeTogglerProps
 export const AnimatedThemeToggler = React.forwardRef<
   HTMLButtonElement,
   AnimatedThemeTogglerProps
->(({ className, duration = 400, ...props }, forwardedRef) => {
+>(({ className, duration = 400, onClick, ...props }, forwardedRef) => {
   const [isDark, setIsDark] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -34,8 +34,10 @@ export const AnimatedThemeToggler = React.forwardRef<
     return () => observer.disconnect()
   }, [])
 
-  const toggleTheme = useCallback(async () => {
-    if (!buttonRef.current) return
+  const toggleTheme = useCallback(async (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Get the button element (prefer internal ref, fallback to event target)
+    const button = buttonRef.current || (e.currentTarget as HTMLButtonElement)
+    if (!button) return
 
     const startViewTransition = (document as any).startViewTransition?.bind(
       document
@@ -44,7 +46,11 @@ export const AnimatedThemeToggler = React.forwardRef<
     const doToggle = () => {
       const newTheme = !isDark
       setIsDark(newTheme)
-      document.documentElement.classList.toggle("dark")
+      if (newTheme) {
+        document.documentElement.classList.add("dark")
+      } else {
+        document.documentElement.classList.remove("dark")
+      }
       localStorage.setItem("theme", newTheme ? "dark" : "light")
     }
 
@@ -52,45 +58,46 @@ export const AnimatedThemeToggler = React.forwardRef<
       await startViewTransition(() => {
         flushSync(doToggle)
       }).ready
+
+      const { top, left, width, height } = button.getBoundingClientRect()
+      const x = left + width / 2
+      const y = top + height / 2
+      const maxRadius = Math.hypot(
+        Math.max(left, window.innerWidth - left),
+        Math.max(top, window.innerHeight - top)
+      )
+
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration,
+          easing: "ease-in-out",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      )
     } else {
-      // Fallback for browsers without View Transitions API
-      flushSync(doToggle)
-      return
+      doToggle()
     }
-
-    const { top, left, width, height } =
-      buttonRef.current.getBoundingClientRect()
-    const x = left + width / 2
-    const y = top + height / 2
-    const maxRadius = Math.hypot(
-      Math.max(left, window.innerWidth - left),
-      Math.max(top, window.innerHeight - top)
-    )
-
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${maxRadius}px at ${x}px ${y}px)`,
-        ],
-      },
-      {
-        duration,
-        easing: "ease-in-out",
-        pseudoElement: "::view-transition-new(root)",
-      }
-    )
   }, [isDark, duration])
+
+  const handleClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    toggleTheme(e)
+    onClick?.(e)
+  }, [toggleTheme, onClick])
 
   return (
     <button
       ref={(node) => {
-        // Support both our internal ref and any parent ref (e.g., Radix asChild)
         buttonRef.current = node
         if (typeof forwardedRef === "function") forwardedRef(node)
         else if (forwardedRef) (forwardedRef as React.MutableRefObject<HTMLButtonElement | null>).current = node
       }}
-      onClick={toggleTheme}
+      onClick={handleClick}
       className={cn(className)}
       {...props}
     >

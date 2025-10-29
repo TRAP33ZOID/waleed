@@ -1,4 +1,4 @@
-"use client"
+ "use client"
 
 import React from "react"
 import Link from "next/link"
@@ -143,15 +143,13 @@ export function DockDemo() {
           <Separator orientation="vertical" className="h-full" />
           <DockIcon key="theme-toggle">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <AnimatedThemeToggler
-                  aria-label="Toggle theme"
-                  className={cn(
-                    buttonVariants({ variant: "ghost", size: "icon" }),
-                    "size-12 rounded-full"
-                  )}
-                />
-              </TooltipTrigger>
+              <AnimatedThemeToggler
+                aria-label="Toggle theme"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "icon" }),
+                  "size-12 rounded-full"
+                )}
+              />
               <TooltipContent>
                 <p>Toggle Theme</p>
               </TooltipContent>

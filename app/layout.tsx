@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { cn } from "@/lib/utils";
 
 const geistSans = Geist({
@@ -50,13 +49,6 @@ export default function RootLayout({
       >
         <ThemeProvider defaultTheme="system" storageKey="theme">
           {children}
-          <div className="fixed top-4 right-4 z-50">
-            <AnimatedThemeToggler
-              className={cn(
-                "size-12 rounded-full bg-background border shadow-lg hover:shadow-xl transition-shadow"
-              )}
-            />
-          </div>
         </ThemeProvider>
       </body>
     </html>
